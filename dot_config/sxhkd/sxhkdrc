@@ -55,7 +55,9 @@ super + alt + l
 Print
 	flameshot gui
 
-super 
+super + shift + s
+	flameshot gui
+
 #
 # state/flags
 #

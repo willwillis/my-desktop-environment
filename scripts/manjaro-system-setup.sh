@@ -75,4 +75,45 @@ mount -a
 # a reboot was needed first try
 
 echo ""
+echo "================================================================"
+echo "HARDWARE-SPECIFIC TWEAKS"
+echo "================================================================"
+echo ""
+echo "The following tweaks are tracked in dot_etc/ but must be applied"
+echo "manually depending on your hardware. Review each before applying."
+echo ""
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# --- NVIDIA GPU ---
+echo "[ NVIDIA xorg config ]"
+if lspci | grep -qi nvidia; then
+  echo "  NVIDIA GPU detected. Applying /etc/X11/xorg.conf.d/20-nvidia.conf ..."
+  mkdir -p /etc/X11/xorg.conf.d
+  cp "$REPO_ROOT/dot_etc/X11/xorg.conf.d/20-nvidia.conf" /etc/X11/xorg.conf.d/20-nvidia.conf
+  echo "  Done. Enables ForceFullCompositionPipeline, TripleBuffer, etc."
+else
+  echo "  No NVIDIA GPU detected. Skipping."
+  echo "  (If you have a different GPU, check dot_etc/X11/xorg.conf.d/ and"
+  echo "   create an appropriate config for your driver.)"
+fi
+echo ""
+
+# --- WiFi power save ---
+echo "[ WiFi power save ]"
+if iw dev 2>/dev/null | grep -q Interface; then
+  echo "  WiFi adapter detected. Disabling power save via NetworkManager..."
+  mkdir -p /etc/NetworkManager/conf.d
+  cp "$REPO_ROOT/dot_etc/NetworkManager/conf.d/wifi-powersave.conf" /etc/NetworkManager/conf.d/wifi-powersave.conf
+  systemctl reload NetworkManager 2>/dev/null || true
+  echo "  Done. Prevents latency spikes on WiFi."
+else
+  echo "  No WiFi adapter detected (or iw not installed). Skipping."
+  echo "  (If you move to a WiFi setup, apply dot_etc/NetworkManager/conf.d/wifi-powersave.conf)"
+fi
+echo ""
+
+echo "Review dot_etc/ for any other /etc configs that may apply to your build."
+echo ""
 echo "Setup complete."
