@@ -1,4 +1,7 @@
 imagemagick_scripts/
 
+# Editor backup files
+*~
+
 # Nested clone (alacritty-theme upstream repo), not a submodule - don't track its .git
 alacritty/.config/alacritty/themes/.git/

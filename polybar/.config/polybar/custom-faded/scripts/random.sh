@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
 # Color files
-PFILE="$HOME/.config/polybar/shapes/colors.ini"
-RFILE="$HOME/.config/polybar/shapes/scripts/rofi/colors.rasi"
+PFILE="$HOME/.config/polybar/custom-faded/colors.ini"
+RFILE="$HOME/.config/polybar/custom-faded/scripts/rofi/colors.rasi"
 
 # Change colors
 change_color() {
