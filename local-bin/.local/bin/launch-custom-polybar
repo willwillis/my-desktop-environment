@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 # Custom Polybar Launch Script
-# Based on shapes theme with custom modifications
+# Standalone "custom-faded" theme (originally adapted from the shapes theme pack)
 
-DIR="$HOME/.config/polybar/custom-shapes"
+DIR="$HOME/.config/polybar/custom-faded"
 
 # Terminate already running bar instances
 killall -q polybar
