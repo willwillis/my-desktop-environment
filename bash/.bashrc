@@ -249,6 +249,7 @@ unset use_color safe_term match_lhs sh
 #alias more=less
 
 export EDITOR='emacs -nw'
+export PROMPT_DIRTRIM=0
 
 xhost +local:root > /dev/null 2>&1
 
@@ -277,6 +278,112 @@ export CHROME_EXECUTABLE=/usr/bin/chromium
 export ANDROID_HOME=/home/will/Android/Sdk
 
 alias random-scripture="curl -s -X 'GET' 'https://scriptures-fast-api.onrender.com/api/scriptures/random' -H 'accept: application/json' | jq '{verse_title: .verse_title, scripture_text: .scripture_text}'"
-alias claude="cd ~/repos; npm i @anthropic-ai/claude-code; npx claude"
+
+#alias claude="cd ~/repos; npm i @anthropic-ai/claude-code; npx claude"
+alias claude='~/.local/bin/claude update && ~/.local/bin/claude'
+
+alias audio-headset="pactl set-default-sink alsa_output.usb-Plantronics_Plantronics_Savi_8200_Office_Series_863485252318  4020967779ACD05D72BA-01.analog-stereo"
+alias audio-lineout="pactl set-default-sink alsa_output.pci-0000_11_00.6.analog-stereo"
+alias audio-hdmi="pactl set-default-sink alsa_output.pci-0000_01_00.1.hdmi-stereo"
+alias tip="terraform init; terraform plan"
+
+bandcamp_download() {
+    local url="$1"
+    
+    # Extract subdomain (everything before .bandcamp.com)
+    local subdomain=$(echo "$url" | sed -n 's|^https\?://\([^.]*\)\.bandcamp\.com.*|\1|p')
+    
+    if [ -z "$subdomain" ]; then
+        echo "Error: Could not extract subdomain from URL" >&2
+        return 1
+    fi
+    
+    echo "Downloading from artist: $subdomain"
+    bandcamp-dl --artist "$subdomain" --base-dir ~/Music/bandcamp.com/ "$url"
+}
+
+alias doom-emacs='emacs --init-directory=$HOME/.config/doom-emacs'
+export TF_INPUT=false
+
+alias tfapply='terraform apply -auto-approve'
+alias tfdestroy='terraform destroy -auto-approve'
+
+alias polybar-black='~/.config/polybar/custom-shapes-solidblack/launch.sh'
+export PATH="/home/will/ruby3/bin:$PATH"
+export GEM_HOME="/home/will/ruby3/lib/ruby/gems/3.4.0"
+export GEM_PATH="/home/will/ruby3/lib/ruby/gems/3.4.0"
+
+yt-thumb() {
+    if [ -z "$1" ]; then
+        echo "Usage: yt-thumb <youtube-url>"
+        return 1
+    fi
+
+    local url="$1"
+    local video_id=""
+
+    # Extract video ID from various YouTube URL formats
+    if [[ "$url" =~ watch\?v=([a-zA-Z0-9_-]{11}) ]]; then
+        video_id="${BASH_REMATCH[1]}"
+    elif [[ "$url" =~ youtu\.be/([a-zA-Z0-9_-]{11}) ]]; then
+        video_id="${BASH_REMATCH[1]}"
+    elif [[ "$url" =~ embed/([a-zA-Z0-9_-]{11}) ]]; then
+        video_id="${BASH_REMATCH[1]}"
+    elif [[ "$url" =~ ^[a-zA-Z0-9_-]{11}$ ]]; then
+        # If it's just the video ID itself
+        video_id="$url"
+    else
+        echo "Error: Could not extract video ID from URL"
+        return 1
+    fi
+
+    local filename="${video_id}_thumbnail.jpg"
+    local max_url="https://img.youtube.com/vi/${video_id}/maxresdefault.jpg"
+    local sd_url="https://img.youtube.com/vi/${video_id}/sddefault.jpg"
+
+    echo "Downloading thumbnail for video ID: $video_id"
+
+    # Try maxresdefault first
+    if curl -f -s -o "$filename" "$max_url"; then
+        echo "✓ Downloaded high-resolution thumbnail: $filename (maxresdefault)"
+    else
+        # Fallback to sddefault
+        echo "maxresdefault not available, trying sddefault..."
+        if curl -f -s -o "$filename" "$sd_url"; then
+            echo "✓ Downloaded standard thumbnail: $filename (sddefault)"
+        else
+            echo "Error: Failed to download thumbnail"
+            return 1
+        fi
+    fi
+}
+
+# Added yt-thumb function
+
+# Record a stream (e.g. HLS/m3u8) with ffmpeg
+# Usage: recstream <url> [duration HH:MM:SS] [output_file]
+recstream() {
+    if [ -z "$1" ]; then
+        echo "Usage: recstream <url> [duration HH:MM:SS] [output_file]"
+        return 1
+    fi
+    local url="$1"
+    local duration="$2"
+    local out="${3:-recording_$(date +%Y%m%d_%H%M%S).mp4}"
+    if [ -n "$duration" ]; then
+        ffmpeg -i "$url" -t "$duration" -c copy "$out"
+    else
+        ffmpeg -i "$url" -c copy "$out"
+    fi
+}
+
+# Vite+ bin (https://viteplus.dev)
+. "$HOME/.vite-plus/env"
+
+export DATABENTO_API_KEY=db-N9GEpYfaHfpYtVrUvc85pAPrt9LHP
+export QT_QPA_PLATFORMTHEME=qt6ct
+. "/home/will/.acme.sh/acme.sh.env"
 
 
+# Added by Antigravity CLI installer
+export PATH="/home/will/.local/bin:$PATH"
