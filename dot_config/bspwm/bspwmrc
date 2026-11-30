@@ -1,11 +1,25 @@
 #! /bin/sh
 
+systemctl --user import-environment DISPLAY XAUTHORITY
+systemctl --user start bspwm-session.target
+
 #~/.screenlayout/4k-only-disable-laptop-screen.sh
 # This is on the laptop
+#
+xset dpms 900 900 900
+
+# To temporarily disable screen blanking/DPMS for just the current session
+# (resets back to the above on next login/reboot):
+#   xset s off
+#   xset -dpms
+# To re-enable manually without waiting for next login:
+#   xset s on
+#   xset dpms 900 900 900
+# Check current settings anytime: xset q
 
 pgrep -x sxhkd > /dev/null || sxhkd &
 
-bspc monitor DP-0 -d 1 2 3 4
+bspc monitor DP-0 -d 1 2 3 4 5
 
 bspc config border_width         0
 bspc config window_gap           10
@@ -14,28 +28,76 @@ bspc config borderless_monocle   true
 bspc config gapless_monocle      true
 
 # Forces Emacs to Default tiled behavior
-bspc rule -a Emacs state=tiled
+#bspc rule -a Emacs state=tiled
+
+#--------------GPT attempt #2
+bspc rule -a Alacritty desktop=^1 --one-shot
+bspc rule -a Firefox desktop=^1 --one-shot
+bspc rule -a KeePassXC desktop=^3 --one-shot
+bspc rule -a copyq desktop=^3 --one-shot
+bspc rule -a xfreerdp3 state=floating border=on
+
+copyq &
+copyq show &
+alacritty &
+firefox &
+keepassxc &
+
+#------------------- end #2
 
 #bspc rule -a xfreerdp desktop='^4'
 bspc rule -a Peek state=floating
-bspc rule -a copyq desktop='^3'
+#bspc rule -a copyq desktop='^3'
 #bspc rule -a KeePassXC desktop='^3'
-bspc rule -a KeePassXC desktop=^3 follow=on
-bspc rule -a KeePassXC:dialog state=floating follow=on
-bspc rule -a KeePassXC:popup state=floating follow=on
+#bspc rule -a KeePassXC desktop=^3 follow=on
+#bspc rule -a KeePassXC:dialog state=floating follow=on
+#bspc rule -a KeePassXC:popup state=floating follow=on
 #bspc rule -a firefox state=tiled
-bspc rule -a ClipGrab desktop='^3'
+#bspc rule -a ClipGrab desktop='^3'
 
-bspc rule -a Firefox desktop=^1 follow=on split_dir=west
+#bspc rule -a Firefox desktop=^1 follow=on split_dir=west
 #bspc rule -a Alacritty desktop=^1 split_dir=east
-launch-custom-polybar
+
+pgrep -x picom > /dev/null || picom --config ~/.config/picom/picom.conf -b &
+
+launch-custom-polybar &
+
 feh --no-fehbg --bg-fill /home/will/.config/bspwm/pexels-codioful.jpg &
 
-copyq &
-keepassxc &
-bspc desktop -f ^1
-firefox "https://time.is/" &
-alacritty &
+# # chatGTP
+# bspc desktop 1 -f
+# 
+# bspc node -p east   # preselect split to the right
+# alacritty &
+# bspc node -p cancel
+# 
+# bspc node -p east   # preselect split to the right again
+# firefox &
+# bspc node -p cancel
+# 
+# # Desktop 3: KeePassXC and CopyQ
+# bspc desktop 3 -f
+# 
+# bspc node -p east
+# keepassxc &
+# bspc node -p cancel
+# 
+# bspc node -p east
+# copyq
+# copyq show &
+# bspc node -p cancel
+# # end GTP
+
+
+# Optionally return to your preferred starting desktop
+# bspc desktop 1 -f
+
+
+#copyq &
+#keepassxc &
+#bspc desktop -f ^1
+#firefox "https://time.is/" &
+#alacritty &
 
 
 ## Laptop Config
@@ -50,3 +112,13 @@ alacritty &
 # fi
 export _JAVA_AWT_WM_NONREPARENTING=1
 [ "$1" = 0 ] && wmname LG3D
+
+# 
+# I found it using xset q which shows your current X11 display settings. The
+#   key parts were:
+# 
+#   1. xset q | grep timeout showed:
+#   timeout: 600    cycle: 600
+#   2. xset q | grep -A 5 "DPMS" showed:
+#   DPMS (Display Power Management Signaling):
+#     Standby: 600    Suspend: 600    Off: 600
