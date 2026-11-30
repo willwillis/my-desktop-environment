@@ -14,14 +14,23 @@ super + @space
 super + e
       rofi -modi emoji -show emoji
 
+# resize the VLC tile to match the playing video's aspect ratio
+super + v
+      ~/.local/bin/vlc-fit-tile
+
 # make sxhkd reload its configuration files:
 super + Escape
       pkill -USR1 -x sxhkd
 
 # connect to miner
 super + alt + m
-      xfreerdp /u:miner /v:192.168.1.4 /h:1800 /w:2100 /p:asdf /audio-mode:1
+#      xfreerdp /u:miner /v:192.168.1.4 /h:1800 /w:2100 /p:asdf /audio-mode:1
+#      nohup xfreerdp3 /u:missionary /v:192.168.1.114 /h:1400 /w:2100 /p:missionary /decorations /audio-mode:1 &
 
+# launch Cursor
+super + alt + c
+      $HOME/.local/Cursor-2.6.20-x86_64.AppImage
+      
 super + alt + k
       keepassxc
 #
@@ -56,7 +65,9 @@ Print
 	flameshot gui
 
 super + shift + s
-	flameshot gui
+      flameshot gui
+
+
 
 #
 # state/flags

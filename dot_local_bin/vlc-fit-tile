@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Resize the VLC tile (without floating it) so its aspect ratio matches the
+# currently playing video, removing letterbox/pillarbox bars.
+
+set -euo pipefail
+
+find_vlc_node() {
+  local focused class id
+  focused=$(bspc query -N -n focused 2>/dev/null || true)
+  if [[ -n "$focused" ]]; then
+    class=$(bspc query -T -n "$focused" 2>/dev/null | jq -r '.client.className // empty')
+    if [[ "$class" == "vlc" ]]; then
+      echo "$focused"
+      return
+    fi
+  fi
+  for id in $(bspc query -N -n .window 2>/dev/null); do
+    class=$(bspc query -T -n "$id" 2>/dev/null | jq -r '.client.className // empty')
+    if [[ "$class" == "vlc" ]]; then
+      echo "$id"
+      return
+    fi
+  done
+}
+
+vlc_id=$(find_vlc_node)
+[[ -z "$vlc_id" ]] && exit 0
+
+vlc_pid=$(pgrep -x vlc | head -1)
+[[ -z "$vlc_pid" ]] && exit 0
+
+video_file=$(lsof -p "$vlc_pid" -Fn 2>/dev/null \
+  | sed -n 's/^n//p' \
+  | grep -iE '\.(mp4|mkv|avi|mov|webm|m4v|flv|wmv|ts)$' \
+  | head -1)
+[[ -z "$video_file" ]] && exit 0
+
+read -r vw vh < <(ffprobe -v error -select_streams v:0 \
+  -show_entries stream=width,height -of csv=s=x:p=0 "$video_file" | tr 'x' ' ')
+[[ -z "${vw:-}" || -z "${vh:-}" ]] && exit 0
+
+read -r tw th < <(bspc query -T -n "$vlc_id" | jq -r '"\(.client.tiledRectangle.width) \(.client.tiledRectangle.height)"')
+[[ -z "${tw:-}" || -z "${th:-}" ]] && exit 0
+
+read -r dh dw < <(awk -v tw="$tw" -v th="$th" -v vw="$vw" -v vh="$vh" \
+  'BEGIN { a = vw / vh; printf "%d %d\n", (tw / a - th), (th * a - tw) }')
+
+adh=${dh#-}
+adw=${dw#-}
+
+if (( adh <= adw )); then
+  bspc node "$vlc_id" -z bottom 0 "$dh" 2>/dev/null \
+    || bspc node "$vlc_id" -z top 0 "$((-dh))" 2>/dev/null || true
+else
+  bspc node "$vlc_id" -z right "$dw" 0 2>/dev/null \
+    || bspc node "$vlc_id" -z left "$((-dw))" 0 2>/dev/null || true
+fi
